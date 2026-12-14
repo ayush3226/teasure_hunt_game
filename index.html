@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Treasure Hunt – The Lost Mystery</title>
+    <meta
+      name="description"
+      content="A 2D top-down adventure game across 3 forgotten realms and 30 handcrafted levels with real-time exploration, traps, guards, environmental puzzles, and LocalStorage progress saving."
+    />
+    <meta property="og:title" content="Treasure Hunt – The Lost Mystery" />
+    <meta
+      property="og:description"
+      content="Explore The Forgotten Jungle, The Lost Desert, and The Shadow Fortress across 30 playable 2D adventure levels."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/css/style.css" />
+  </head>
+  <body data-state="title">
+    <div id="app" class="app-shell">
+      <!-- ==================== MAIN MENU / TITLE SCREEN ==================== -->
+      <section id="screen-title" class="screen screen--title is-active" aria-label="Main Menu">
+        <div class="title-backdrop">
+          <img
+            src="/src/assets/images/title_bg_1796879201522.jpg"
+            alt="Ancient stone temple archway glowing with lantern light in a misty jungle canyon"
+            referrerpolicy="no-referrer"
+            class="title-backdrop__img"
+          />
+          <div class="title-backdrop__scrim"></div>
+        </div>
+
+        <div class="title-layout">
+          <div class="title-brand-panel">
+            <div class="title-emblem" aria-hidden="true">
+              <svg viewBox="0 0 96 96" class="emblem-svg">
+                <circle cx="48" cy="48" r="42" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.55" />
+                <circle cx="48" cy="48" r="34" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.45" />
+                <polygon points="48,10 55,41 86,48 55,55 48,86 41,55 10,48 41,41" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <circle cx="48" cy="48" r="7" fill="currentColor" opacity="0.9" />
+                <path d="M48 24 L51 45 L48 48 L45 45 Z" fill="#e69c3a" />
+              </svg>
+            </div>
+
+            <h1 class="title-heading">
+              Treasure Hunt
+              <span class="title-heading__sub">The Lost Mystery</span>
+            </h1>
+            <p class="title-lead">
+              Explore three ancient realms in top-down 2D adventure, evade deadly traps and guards, solve environmental mechanisms, and claim the Sovereign Crown.
+            </p>
+
+            <div class="title-actions" role="group" aria-label="Main Menu Actions">
+              <button id="btn-start-game" type="button" class="btn btn--primary" data-start="true">
+                New Game
+              </button>
+              <button id="btn-continue-game" type="button" class="btn btn--secondary" disabled>
+                Continue Game
+              </button>
+              <div class="title-actions__row">
+                <button id="btn-how-to-play" type="button" class="btn btn--ghost">
+                  How to Play
+                </button>
+                <button id="btn-settings" type="button" class="btn btn--ghost">
+                  Settings
+                </button>
+                <button id="btn-title-sound" type="button" class="btn btn--ghost" aria-pressed="true">
+                  Sound: On
+                </button>
+              </div>
+            </div>
+
+            <div id="title-saved-summary" class="title-saved-summary" hidden></div>
+          </div>
+        </div>
+
+        <p class="title-controls-hint">
+          WASD / Arrows Move · Shift Sprint · Space Jump · F Relic Sonar · E Excavate &amp; Interact · Esc Pause
+        </p>
+      </section>
+
+      <!-- ==================== DIFFICULTY SELECTION ==================== -->
+      <section id="screen-difficulty" class="screen screen--panel" aria-label="Difficulty Selection" hidden>
+        <div class="panel-container">
+          <div class="screen-topbar">
+            <button id="btn-diff-back" type="button" class="btn btn--ghost btn--sm">
+              Back to Menu
+            </button>
+            <span class="screen-topbar__crumb">Expedition Preparation</span>
+          </div>
+
+          <header class="section-header">
+            <h2 class="section-title">Select Expedition Difficulty</h2>
+            <p class="section-subtitle">
+              Difficulty directly alters your maximum health, trap &amp; guard speed, extra hazards, available hints, and score multipliers across all 30 levels.
+            </p>
+          </header>
+
+          <div id="difficulty-grid" class="difficulty-grid" role="radiogroup" aria-label="Difficulty Options">
+            <button type="button" class="difficulty-card" data-difficulty="easy">
+              <div class="difficulty-card__head">
+                <span class="difficulty-card__name">Explorer</span>
+                <span class="difficulty-card__tier">Easy</span>
+              </div>
+              <p class="difficulty-card__desc">
+                100 HP, slower &amp; less alert enemies, generous healing herbs, slower bridge collapse, and 4 hints per chamber.
+              </p>
+              <dl class="difficulty-card__specs">
+                <div><dt>Health</dt><dd>100 HP</dd></div>
+                <div><dt>Hints</dt><dd>4</dd></div>
+                <div><dt>Speed</dt><dd>0.72×</dd></div>
+              </dl>
+            </button>
+
+            <button type="button" class="difficulty-card is-selected" data-difficulty="medium">
+              <div class="difficulty-card__head">
+                <span class="difficulty-card__name">Archaeologist</span>
+                <span class="difficulty-card__tier">Medium</span>
+              </div>
+              <p class="difficulty-card__desc">
+                80 HP, balanced patrol/chase AI, moderate traps &amp; falling rubble, limited herbs, and 2 hints per chamber.
+              </p>
+              <dl class="difficulty-card__specs">
+                <div><dt>Health</dt><dd>80 HP</dd></div>
+                <div><dt>Hints</dt><dd>2</dd></div>
+                <div><dt>Speed</dt><dd>1.00×</dd></div>
+              </dl>
+            </button>
+
+            <button type="button" class="difficulty-card" data-difficulty="hard">
+              <div class="difficulty-card__head">
+                <span class="difficulty-card__name">Master Hunter</span>
+                <span class="difficulty-card__tier">Hard</span>
+              </div>
+              <p class="difficulty-card__desc">
+                60 HP, alert &amp; relentless sentinels, scarce healing, faster bridge collapses, extra hazards, and 1 hint.
+              </p>
+              <dl class="difficulty-card__specs">
+                <div><dt>Health</dt><dd>60 HP</dd></div>
+                <div><dt>Hints</dt><dd>1</dd></div>
+                <div><dt>Speed</dt><dd>1.32×</dd></div>
+              </dl>
+            </button>
+          </div>
+
+          <div class="section-footer">
+            <button id="btn-confirm-difficulty" type="button" class="btn btn--primary">
+              Begin Expedition
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== MAP & LEVEL ATLAS ==================== -->
+      <section id="screen-map" class="screen screen--panel" aria-label="Expedition Atlas" hidden>
+        <div class="panel-container panel-container--wide">
+          <div class="screen-topbar">
+            <div class="screen-topbar__left">
+              <button id="btn-map-menu" type="button" class="btn btn--ghost btn--sm">Main Menu</button>
+              <button id="btn-map-howto" type="button" class="btn btn--ghost btn--sm">How to Play</button>
+              <button id="btn-map-settings" type="button" class="btn btn--ghost btn--sm">Settings</button>
+            </div>
+            <div class="atlas-stats">
+              <span id="atlas-diff-label" class="atlas-stat-text">Medium</span>
+              <span aria-hidden="true">·</span>
+              <span class="atlas-stat-text">Score: <strong id="atlas-score" class="mono">0</strong></span>
+              <span aria-hidden="true">·</span>
+              <span class="atlas-stat-text">Coins: <strong id="atlas-coins" class="mono">0</strong></span>
+              <span aria-hidden="true">·</span>
+              <span class="atlas-stat-text">Cleared: <strong id="atlas-cleared" class="mono">0 / 30</strong></span>
+            </div>
+          </div>
+
+          <div class="atlas-layout">
+            <div class="atlas-main">
+              <header class="section-header section-header--compact">
+                <h2 class="section-title">Expedition Atlas</h2>
+                <p class="section-subtitle">
+                  Complete each chamber in order to unlock the next level. Clearing all 10 levels in a realm unlocks the next map.
+                </p>
+              </header>
+
+              <div id="map-tabs" class="map-tabs" role="tablist" aria-label="Game Maps"></div>
+
+              <div id="map-banner" class="map-banner">
+                <img id="map-banner-img" src="/src/assets/images/map_jungle_1796879201012.jpg" alt="" referrerpolicy="no-referrer" class="map-banner__img" />
+                <div class="map-banner__scrim"></div>
+                <div class="map-banner__content">
+                  <span id="map-banner-sub" class="map-banner__sub">Levels 1 – 10</span>
+                  <h3 id="map-banner-title" class="map-banner__title">The Forgotten Jungle</h3>
+                  <p id="map-banner-desc" class="map-banner__desc"></p>
+                </div>
+              </div>
+
+              <div id="levels-grid" class="levels-grid" aria-label="Realm Levels"></div>
+            </div>
+
+            <aside class="atlas-sidebar" aria-label="Expedition Inventory">
+              <div class="side-panel">
+                <div class="side-panel__head">
+                  <h3 class="side-panel__title">Collected Relics</h3>
+                  <span id="atlas-inv-count" class="side-panel__count mono">0 / 30</span>
+                </div>
+                <div id="atlas-inventory-list" class="inventory-list"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== ACTIVE 2D ADVENTURE GAMEPLAY ==================== -->
+      <section id="screen-play" class="screen screen--play" aria-label="Active Level" hidden>
+        <div class="hud-bar">
+          <div class="hud-bar__left">
+            <button id="btn-play-atlas" type="button" class="btn btn--ghost btn--sm">Atlas</button>
+            <div class="hud-level-meta">
+              <span id="hud-map-name" class="hud-kicker">The Forgotten Jungle</span>
+              <h2 id="hud-level-title" class="hud-title">Level 1 · Overgrown Trailhead</h2>
+            </div>
+          </div>
+
+          <div class="hud-bar__metrics">
+            <div class="hud-health-cluster">
+              <span class="hud-metric__label">HP <span id="hud-hp-text" class="mono">80/80</span></span>
+              <div class="health-bar-track" aria-label="Health Bar">
+                <div id="hud-hp-fill" class="health-bar-fill" style="width: 100%"></div>
+              </div>
+            </div>
+            <div class="hud-stamina-cluster">
+              <span class="hud-metric__label">Stamina <span id="hud-stamina-text" class="mono">100%</span></span>
+              <div class="stamina-bar-track" aria-label="Stamina Bar">
+                <div id="hud-stamina-fill" class="stamina-bar-fill" style="width: 100%"></div>
+              </div>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-metric__label">Coins</span>
+              <span id="hud-coins" class="hud-metric__value mono">0</span>
+            </div>
+            <div class="hud-metric">
+              <span id="hud-timer-label" class="hud-metric__label">Timer</span>
+              <span id="hud-timer" class="hud-metric__value mono">02:00</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-metric__label">Score</span>
+              <span id="hud-score" class="hud-metric__value mono">0</span>
+            </div>
+            <div class="hud-metric">
+              <span class="hud-metric__label">Hints</span>
+              <span id="hud-hints" class="hud-metric__value mono">2 / 2</span>
+            </div>
+          </div>
+
+          <div class="hud-bar__controls">
+            <button id="btn-use-hint" type="button" class="btn btn--secondary btn--sm">
+              <span>Hint <span id="btn-hint-count" class="mono">(2)</span></span>
+            </button>
+            <button id="btn-hud-sound" type="button" class="btn-icon" aria-label="Toggle Sound" title="Toggle Sound (M)">
+              <svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <path id="icon-sound-waves" d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button id="btn-hud-restart" type="button" class="btn-icon" aria-label="Restart Level" title="Restart Level (R)">
+              <svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true">
+                <path d="M3 12a9 9 0 103-6.7L3 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M3 3v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+            <button id="btn-hud-pause" type="button" class="btn-icon" aria-label="Pause Game" title="Pause (Esc / P)">
+              <svg viewBox="0 0 24 24" class="icon-svg" aria-hidden="true">
+                <rect x="6" y="5" width="4" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <rect x="14" y="5" width="4" height="14" rx="1" fill="none" stroke="currentColor" stroke-width="1.8" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="play-workspace">
+          <main class="adventure-stage">
+            <div class="objective-strip">
+              <div>
+                <strong class="objective-label">Objective:</strong>
+                <span id="play-objective"></span>
+              </div>
+              <div class="objective-strip__meta">
+                <span id="hud-status-cue" class="hud-status-cue" hidden>Stealth</span>
+                <span class="keys-held-text">
+                  Keys Held: <strong id="hud-keys-held" class="mono">None</strong>
+                </span>
+              </div>
+            </div>
+
+            <div class="detector-bar" aria-label="Relic Detector">
+              <div class="detector-bar__left">
+                <span class="detector-label">Relic Sonar</span>
+                <div id="detector-bars" class="signal-bars" aria-hidden="true">
+                  <span class="signal-bar"></span>
+                  <span class="signal-bar"></span>
+                  <span class="signal-bar"></span>
+                  <span class="signal-bar"></span>
+                  <span class="signal-bar"></span>
+                </div>
+                <strong id="hud-signal-label" class="detector-state mono">Silent</strong>
+              </div>
+              <div class="detector-bar__right">
+                <span class="detector-dug-text">Buried Dug: <strong id="hud-caches-dug" class="mono">0 / 3</strong></span>
+                <button id="btn-scan-sonar" type="button" class="btn btn--secondary btn--sm">
+                  Scan (F)
+                </button>
+              </div>
+            </div>
+
+            <div class="canvas-frame">
+              <canvas id="game-canvas" data-testid="game-canvas" tabindex="0" aria-label="2D Adventure Game World"></canvas>
+            </div>
+
+            <div id="puzzle-feedback" class="puzzle-feedback" role="status" aria-live="polite">
+              Explore the fog, press F to pulse Relic Sonar, follow the compass arc, and press E to excavate buried treasures!
+            </div>
+
+            <!-- Responsive On-Screen Controls for Touch & Mobile -->
+            <div class="touch-controls" aria-label="Touch Controls">
+              <div class="dpad">
+                <button type="button" class="dpad-btn dpad-btn--up" data-dir="0,-1" aria-label="Move Up">▲</button>
+                <div class="dpad-mid">
+                  <button type="button" class="dpad-btn" data-dir="-1,0" aria-label="Move Left">◀</button>
+                  <button type="button" class="dpad-btn" data-dir="0,1" aria-label="Move Down">▼</button>
+                  <button type="button" class="dpad-btn" data-dir="1,0" aria-label="Move Right">▶</button>
+                </div>
+              </div>
+              <div class="touch-actions">
+                <button id="btn-touch-interact" type="button" class="btn btn--primary">Dig / Act (E)</button>
+                <div class="touch-actions__row">
+                  <button id="btn-touch-scan" type="button" class="btn btn--secondary btn--sm">Scan (F)</button>
+                  <button id="btn-touch-jump" type="button" class="btn btn--secondary btn--sm">Jump</button>
+                </div>
+                <button id="btn-touch-sprint" type="button" class="btn btn--ghost btn--sm">Hold Sprint</button>
+              </div>
+            </div>
+          </main>
+
+          <aside class="play-sidebar">
+            <div class="side-panel">
+              <div class="side-panel__head">
+                <h3 class="side-panel__title">Mission Brief</h3>
+              </div>
+              <p id="play-mission" class="mission-text"></p>
+              <div class="reward-row">
+                <span class="hud-kicker">Chamber Relic</span>
+                <span id="play-reward-name" class="reward-preview"></span>
+              </div>
+            </div>
+
+            <div class="side-panel">
+              <div class="side-panel__head">
+                <h3 class="side-panel__title">Unearthed Finds</h3>
+                <span id="play-dug-badge" class="side-panel__count mono">0</span>
+              </div>
+              <ul id="play-discoveries-list" class="clues-list"></ul>
+              <p id="play-discoveries-empty" class="empty-note">
+                Pulse Relic Sonar (F) to detect hidden dig sites &amp; hollow walls, then excavate with E.
+              </p>
+            </div>
+
+            <div class="side-panel">
+              <div class="side-panel__head">
+                <h3 class="side-panel__title">Explorer Hints</h3>
+              </div>
+              <ul id="play-clues-list" class="clues-list"></ul>
+              <p id="play-clues-empty" class="empty-note">
+                Press Hint in the top bar if you need guidance. Solving without hints awards a mastery bonus.
+              </p>
+            </div>
+
+            <div class="side-panel">
+              <div class="side-panel__head">
+                <h3 class="side-panel__title">Expedition Satchel</h3>
+                <span id="play-inv-count" class="side-panel__count mono">0</span>
+              </div>
+              <div id="play-inventory-list" class="inventory-list inventory-list--compact"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== HOW TO PLAY ==================== -->
+      <section id="screen-howto" class="screen screen--panel" aria-label="How to Play" hidden>
+        <div class="panel-container">
+          <div class="screen-topbar">
+            <button id="btn-howto-back" type="button" class="btn btn--ghost btn--sm">Back</button>
+            <span class="screen-topbar__crumb">Field Manual</span>
+          </div>
+
+          <header class="section-header">
+            <h2 class="section-title">How to Play</h2>
+            <p class="section-subtitle">
+              Master top-down movement, environmental mechanisms, traps, and enemy patrols across all 30 chambers.
+            </p>
+          </header>
+
+          <div class="manual-grid">
+            <article class="manual-card">
+              <h3>1. Walk, Sprint &amp; Jump</h3>
+              <p>
+                Move freely in 8 directions with <strong>W, A, S, D</strong> or <strong>Arrow Keys</strong>. Hold <strong>Shift</strong> to Sprint across collapsing bridges (stamina recharges automatically). Press <strong>Space</strong> to Jump across 1-tile chasms, floor spikes, and dart fire.
+              </p>
+            </article>
+            <article class="manual-card">
+              <h3>2. Climbing &amp; Stealth</h3>
+              <p>
+                Climb green vine walls and cliff ladders (<strong>L</strong>) to reach high ledges. Crouch into dense foliage or shadow alcoves (<strong>S</strong>) while walking to break enemy line-of-sight and evade pursuit.
+              </p>
+            </article>
+            <article class="manual-card">
+              <h3>3. Relic Sonar &amp; Excavation (F / E)</h3>
+              <p>
+                Treasures, chests, and map shards are buried underground! Watch the <strong>Relic Sonar</strong> signal bars and golden compass arc around your hero, press <strong>F</strong> to pulse a radar sweep revealing <strong>X</strong> dig sites &amp; hollow walls, then press <strong>E</strong> to excavate.
+              </p>
+            </article>
+            <article class="manual-card">
+              <h3>4. Dynamic Traps &amp; Escapes</h3>
+              <p>
+                Watch out for collapsing planks (<strong>B</strong>), hidden pressure-plate traps (briefly outlined by Sonar sweeps), falling boulder shadows, and sweeping blades. Claiming climax relics triggers a timed collapse escape!
+              </p>
+            </article>
+            <article class="manual-card">
+              <h3>5. Health, Herbs &amp; Difficulty</h3>
+              <p>
+                Collect green Vitality Herbs to restore HP mid-chamber. <strong>Easy</strong> offers 100 HP &amp; wide sonar; <strong>Medium</strong> 80 HP &amp; balanced range; <strong>Hard</strong> 60 HP, tight torchlight, alert guards, and 1 hint.
+              </p>
+            </article>
+            <article class="manual-card">
+              <h3>6. Fog of War &amp; Cartography</h3>
+              <p>
+                Unexplored wings stay veiled in Fog of War until your lantern illuminates them on both the world and corner Minimap. Progress saves automatically in LocalStorage. Press <strong>Esc</strong>/<strong>P</strong> to pause, <strong>R</strong> to restart, and <strong>M</strong> to mute.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SETTINGS SCREEN ==================== -->
+      <section id="screen-settings" class="screen screen--panel" aria-label="Settings" hidden>
+        <div class="panel-container panel-container--narrow">
+          <div class="screen-topbar">
+            <button id="btn-settings-back" type="button" class="btn btn--ghost btn--sm">Back</button>
+            <span class="screen-topbar__crumb">Expedition Settings</span>
+          </div>
+
+          <header class="section-header">
+            <h2 class="section-title">Settings</h2>
+            <p class="section-subtitle">Configure audio controls or reset saved expedition data.</p>
+          </header>
+
+          <div class="settings-list">
+            <div class="setting-row">
+              <div>
+                <h3 class="setting-row__title">Master Sound</h3>
+                <p class="setting-row__desc">Enable or mute all sound effects and ambient music.</p>
+              </div>
+              <button id="setting-sound-toggle" type="button" class="btn btn--secondary" aria-pressed="true">
+                Sound: On
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <h3 class="setting-row__title">Ambient Expedition Music</h3>
+                <p class="setting-row__desc">Atmospheric background synth tone during exploration.</p>
+              </div>
+              <button id="setting-music-toggle" type="button" class="btn btn--secondary" aria-pressed="true">
+                Music: On
+              </button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label for="setting-sfx-volume" class="setting-row__title">Effects Volume</label>
+                <p class="setting-row__desc">Adjust footsteps, switch, unlock, and combat feedback volume.</p>
+              </div>
+              <input id="setting-sfx-volume" type="range" min="0" max="100" value="75" class="range-input" />
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <label for="setting-music-volume" class="setting-row__title">Music Volume</label>
+                <p class="setting-row__desc">Adjust ambient score level.</p>
+              </div>
+              <input id="setting-music-volume" type="range" min="0" max="100" value="35" class="range-input" />
+            </div>
+
+            <div class="setting-row setting-row--danger">
+              <div>
+                <h3 class="setting-row__title">Reset Expedition Progress</h3>
+                <p class="setting-row__desc">Clears all saved scores, unlocked levels, coins, and collected relics from LocalStorage.</p>
+              </div>
+              <button id="btn-open-reset-confirm" type="button" class="btn btn--danger">
+                Reset Progress
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FINAL VICTORY SCREEN ==================== -->
+      <section id="screen-victory" class="screen screen--panel" aria-label="Final Victory" hidden>
+        <div class="panel-container">
+          <div class="victory-hero">
+            <div class="victory-chest-frame">
+              <img
+                src="/src/assets/images/treasure_chest_1796879202206.jpg"
+                alt="Ornate ancient treasure chest glowing with golden artifacts"
+                referrerpolicy="no-referrer"
+                class="victory-chest-img"
+              />
+            </div>
+
+            <div class="victory-copy">
+              <span class="victory-kicker">All 30 Chambers Cleared</span>
+              <h2 class="victory-title">The Lost Mystery Unlocked</h2>
+              <p class="victory-desc">
+                You explored The Forgotten Jungle, braved The Lost Desert, and conquered The Shadow Fortress to claim the Crown of the Lost Mystery.
+              </p>
+
+              <div class="victory-stats">
+                <div class="stat-tile">
+                  <span class="stat-tile__label">Total Score</span>
+                  <strong id="victory-total-score" class="stat-tile__val mono">0</strong>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-tile__label">Total Time</span>
+                  <strong id="victory-total-time" class="stat-tile__val mono">00:00</strong>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-tile__label">Relics &amp; Coins</span>
+                  <strong id="victory-relic-count" class="stat-tile__val mono">30 / 30</strong>
+                </div>
+              </div>
+
+              <div class="victory-actions">
+                <button id="btn-play-again" type="button" class="btn btn--primary" data-start="true">
+                  Play Again
+                </button>
+                <button id="btn-victory-atlas" type="button" class="btn btn--secondary">
+                  View Completed Atlas
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="achievements-section">
+            <h3 class="achievements-heading">Expedition Achievements</h3>
+            <div id="victory-achievements-grid" class="achievements-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <div id="modal-pause" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden>
+      <div class="modal-card">
+        <span class="modal-kicker">Expedition Halted</span>
+        <h2 id="pause-title" class="modal-title">Game Paused</h2>
+        <p class="modal-desc">Simulation and timer are frozen. Resume when ready to continue exploring.</p>
+        <div class="modal-actions">
+          <button id="btn-resume-game" type="button" class="btn btn--primary">Resume</button>
+          <button id="btn-pause-restart" type="button" class="btn btn--secondary">Restart Level</button>
+          <button id="btn-pause-atlas" type="button" class="btn btn--ghost">Return to Atlas</button>
+          <button id="btn-pause-menu" type="button" class="btn btn--ghost">Main Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-result" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="result-title" hidden>
+      <div class="modal-card modal-card--wide">
+        <span id="result-kicker" class="modal-kicker">Chamber Cleared</span>
+        <h2 id="result-title" class="modal-title">Level Complete</h2>
+        <p id="result-desc" class="modal-desc"></p>
+
+        <div id="result-reward-box" class="result-reward-box">
+          <span class="hud-kicker">Relic Added to Satchel</span>
+          <strong id="result-reward-name" class="result-reward-name"></strong>
+          <span id="result-reward-desc" class="result-reward-desc"></span>
+        </div>
+
+        <div class="result-stats-grid">
+          <div class="stat-tile">
+            <span class="stat-tile__label">Level Score</span>
+            <strong id="result-score" class="stat-tile__val mono">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile__label">Time Taken</span>
+            <strong id="result-time" class="stat-tile__val mono">00:00</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile__label">Coins / Hints</span>
+            <strong id="result-hints" class="stat-tile__val mono">0</strong>
+          </div>
+        </div>
+
+        <div id="result-bonus-note" class="result-bonus-note"></div>
+
+        <div class="modal-actions">
+          <button id="btn-result-next" type="button" class="btn btn--primary" data-start="true">Next Level</button>
+          <button id="btn-result-retry" type="button" class="btn btn--secondary">Retry Level</button>
+          <button id="btn-result-atlas" type="button" class="btn btn--ghost">Expedition Atlas</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-confirm-reset" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="reset-title" hidden>
+      <div class="modal-card">
+        <span class="modal-kicker">Confirm Action</span>
+        <h2 id="reset-title" class="modal-title">Reset All Progress?</h2>
+        <p class="modal-desc">
+          This will permanently erase your unlocked maps, completed levels, coins, high scores, and collected relics.
+        </p>
+        <div class="modal-actions">
+          <button id="btn-confirm-reset-yes" type="button" class="btn btn--danger">Yes, Erase Progress</button>
+          <button id="btn-confirm-reset-cancel" type="button" class="btn btn--secondary">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/js/main.js"></script>
+  </body>
+</html>

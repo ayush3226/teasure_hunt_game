@@ -1,0 +1,6 @@
+{
+  "name": "Treasure Hunt – The Lost Mystery",
+  "description": "A mysterious 2D expedition puzzle-adventure game across 3 ancient maps and 30 handcrafted levels with difficulty modes, inventory, hints, and LocalStorage progress saving.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
